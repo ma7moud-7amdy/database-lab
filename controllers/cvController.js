@@ -4,18 +4,21 @@
  * Controller layer (MVC): handles HTTP for the CV feature.
  * - Reads req (incoming request), uses the DB, sends res (response).
  * - Does not define routes here — routes/cvRoutes.js maps URLs to these functions.
+ * - MVC is a design pattern that keeps code organised by responsibility:
+ * Models (DB), Views (HTML), Controllers (HTTP logic).
  */
 
-const path = require('path');
-const { getPool } = require('../db');
+const path = require("path"); // Node.js built-in module for working with file paths
+const { getPool } = require("../db");
 
 /**
  * GET /
  * Show the CV form (static HTML under views/).
  */
 exports.showForm = (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'views', 'index.html'));
+  res.sendFile(path.join(__dirname, "..", "views", "index.html"));
 };
+// exports means "make this function available to other files that require this one"
 
 /**
  * POST /submit
@@ -24,12 +27,27 @@ exports.showForm = (req, res) => {
  */
 exports.submitForm = async (req, res) => {
   const {
-    fName, lName, address, country, city, email,
-    project1, project2, project3,
-    course1, course2, course3,
-    lang1, lang2, lang3,
-    hobby1, hobby2, hobby3,
-    training1, training2, training3
+    fName,
+    lName,
+    address,
+    country,
+    city,
+    email,
+    project1,
+    project2,
+    project3,
+    course1,
+    course2,
+    course3,
+    lang1,
+    lang2,
+    lang3,
+    hobby1,
+    hobby2,
+    hobby3,
+    training1,
+    training2,
+    training3,
   } = req.body;
 
   const pool = getPool();
@@ -37,8 +55,8 @@ exports.submitForm = async (req, res) => {
   try {
     // Parameterised INSERT: ? placeholders + array values prevent SQL injection
     const [result] = await pool.query(
-      'INSERT INTO person (fName, lName, Address, country, city, Email) VALUES (?, ?, ?, ?, ?, ?)',
-      [fName, lName, address, country, city, email]
+      "INSERT INTO person (fName, lName, Address, country, city, Email) VALUES (?, ?, ?, ?, ?, ?)",
+      [fName, lName, address, country, city, email],
     );
     // MySQL auto-increment ID of the row we just inserted (needed for foreign keys)
     const personId = result.insertId;
@@ -49,25 +67,26 @@ exports.submitForm = async (req, res) => {
      */
     const saveChildren = async (table, names) => {
       for (const name of names) {
-        if (name && String(name).trim() !== '') {
+        if (name && String(name).trim() !== "") {
+          // Skip empty values (e.g. if project2 was left blank)
           await pool.query(
             `INSERT INTO ${table} (name, person_idperson) VALUES (?, ?)`,
-            [String(name).trim(), personId]
+            [String(name).trim(), personId],
           );
         }
       }
     };
 
-    await saveChildren('project', [project1, project2, project3]);
-    await saveChildren('course', [course1, course2, course3]);
-    await saveChildren('language', [lang1, lang2, lang3]);
-    await saveChildren('hobby', [hobby1, hobby2, hobby3]);
-    await saveChildren('training', [training1, training2, training3]);
+    await saveChildren("project", [project1, project2, project3]);
+    await saveChildren("course", [course1, course2, course3]);
+    await saveChildren("language", [lang1, lang2, lang3]);
+    await saveChildren("hobby", [hobby1, hobby2, hobby3]);
+    await saveChildren("training", [training1, training2, training3]);
 
-    res.sendFile(path.join(__dirname, '..', 'views', 'saved.html'));
+    res.sendFile(path.join(__dirname, "..", "views", "saved.html"));
   } catch (err) {
     // Log real error server-side; user sees generic error.html (static message)
     console.error(err);
-    res.status(500).sendFile(path.join(__dirname, '..', 'views', 'error.html'));
+    res.status(500).sendFile(path.join(__dirname, "..", "views", "error.html"));
   }
 };

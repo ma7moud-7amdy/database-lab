@@ -8,9 +8,13 @@
  * business logic in controllers/, database setup in db.js (MVC-style).
  */
 
-const express = require('express');
-const { connectDb } = require('./db');
-const cvRoutes = require('./routes/cvRoutes');
+const express = require("express");
+const { connectDb } = require("./db");
+// {} means "pull connectDb out of the exports object returned by require('./db.js')"
+// note: you can use require("./db.js");
+const cvRoutes = require("./routes/cvRoutes");
+// . means "look in the same folder
+// .. means "look in the parent folder"
 
 const app = express();
 
@@ -18,7 +22,7 @@ const app = express();
 app.use(express.urlencoded({ extended: true }));
 
 // Mount CV routes at site root: GET / and POST /submit come from routes/cvRoutes.js
-app.use('/', cvRoutes);
+app.use("/", cvRoutes);
 
 const PORT = 3000;
 
@@ -26,13 +30,13 @@ async function start() {
   try {
     // Must run before any request uses getPool() — creates DB, pool, and tables
     await connectDb();
-    console.log('Database ready.');
+    console.log("Database ready.");
 
     app.listen(PORT, () => {
       console.log(`http://localhost:${PORT}`);
     });
   } catch (err) {
-    console.error('Startup failed:', err.message);
+    console.error("Startup failed:", err.message);
   }
 }
 
